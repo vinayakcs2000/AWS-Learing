@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StackPort | AWS Emulator</title>
+<style>
+:root{--orange:#ec7211;--navy:#172337;--text:#263445;--muted:#687789;--bg:#f5f7fa;--border:#e2e7ee}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+header{background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.nav{max-width:1150px;margin:auto;padding:15px 22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800;color:var(--navy);text-decoration:none}.logo span{color:var(--orange)}
+nav{display:flex;gap:22px}nav a{font-size:14px;color:var(--muted);text-decoration:none;font-weight:600}nav a.active,nav a:hover{color:var(--orange)}
+.menu{display:none;background:none;border:0;font-size:25px}
+.container{max-width:950px;margin:35px auto;padding:0 22px}
+.hero,.section{background:white;border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px}
+h1,h2{color:var(--navy)}h1{font-size:34px;margin:0 0 10px}h2{font-size:23px;margin-top:0}p{color:var(--muted)}
+.code{position:relative;background:#172337;color:#e7edf5;border-radius:8px;padding:18px;overflow-x:auto;margin:14px 0;font-family:Consolas,monospace;font-size:13px;white-space:pre}
+.copy{position:absolute;right:9px;top:9px;background:#394a60;color:white;border:0;border-radius:5px;padding:6px 10px;cursor:pointer}
+.note{padding:13px 15px;border-left:4px solid var(--orange);background:#fff5eb;border-radius:5px;margin:15px 0}
+.dashboard{display:inline-block;background:var(--orange);color:white;padding:12px 20px;text-decoration:none;border-radius:7px;font-weight:bold}
+footer{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:650px){.menu{display:block}nav{display:none;position:absolute;top:60px;left:0;right:0;background:white;padding:18px 22px;flex-direction:column}nav.open{display:flex}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="logo" href="index.html">AWS <span>Emulator</span></a>
+<button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
+<nav id="nav"><a href="index.html">Home</a><a href="s3-commands.html">S3 Commands</a><a href="s3-learning.html">S3 Learning</a><a class="active" href="stackport.html">StackPort</a></nav>
+</div></header>
+
+<main class="container">
+<section class="hero">
+<h1>StackPort Dashboard</h1>
+<p>StackPort provides a dashboard for exploring resources in your local AWS Emulator environment.</p>
+<a class="dashboard" href="http://localhost:8080" target="_blank" rel="noopener noreferrer">Open StackPort Dashboard ↗</a>
+<div class="note">The dashboard link works on your computer only when StackPort is running locally. It is not a public GitHub Pages URL.</div>
+</section>
+
+<section class="section">
+<h2>1. Start AWS Emulator</h2>
+<p>Open your first Ubuntu WSL2 terminal and run:</p>
+<div class="code">aws-emulator --bind 127.0.0.1 --port 9297 --telemetry off<button class="copy">Copy</button></div>
+<p>Keep this terminal running.</p>
+</section>
+
+<section class="section">
+<h2>2. Check emulator health</h2>
+<p>Open another terminal:</p>
+<div class="code">curl -k https://127.0.0.1:9297/__admin/health<button class="copy">Copy</button></div>
+<p>Expected response:</p>
+<div class="code">ok<button class="copy">Copy</button></div>
+</section>
+
+<section class="section">
+<h2>3. Start StackPort</h2>
+<p>Open a separate Ubuntu terminal and activate your StackPort virtual environment:</p>
+<div class="code">source ~/stackport-env/bin/activate<button class="copy">Copy</button></div>
+<p>Start StackPort using your local emulator endpoint:</p>
+<div class="code">AWS_ENDPOINT_URL=https://127.0.0.1:9297 stackport<button class="copy">Copy</button></div>
+<p>Keep this terminal running too.</p>
+</section>
+
+<section class="section">
+<h2>4. Open the dashboard</h2>
+<p>Visit the local dashboard:</p>
+<div class="code">http://localhost:8080<button class="copy">Copy</button></div>
+<a class="dashboard" href="http://localhost:8080" target="_blank" rel="noopener noreferrer">Open Dashboard ↗</a>
+<p>Explore the resources supported by your local emulator.</p>
+</section>
+
+<section class="section">
+<h2>5. Stop the services</h2>
+<p>Go to each terminal where a service is running and press:</p>
+<div class="code">Ctrl + C<button class="copy">Copy</button></div>
+<p>This stops the foreground process.</p>
+</section>
+
+<section class="section">
+<h2>6. What happens after a PC restart?</h2>
+<ul>
+<li><strong>AWS CLI:</strong> Remains installed.</li>
+<li><strong>AWS Emulator:</strong> Remains installed, but you must start it again.</li>
+<li><strong>awslocal helper:</strong> Remains configured in your <code>~/.bashrc</code>.</li>
+<li><strong>StackPort:</strong> Remains installed, but you must activate its environment and start it again.</li>
+<li><strong>In-memory S3 data:</strong> May be lost when the emulator stops or restarts.</li>
+<li><strong>Backup files:</strong> Remain on your WSL filesystem unless you delete them.</li>
+</ul>
+<div class="note">StackPort is a dashboard, not a storage service. It does not make emulator data persistent.</div>
+</section>
+
+<section class="section">
+<h2>7. Future: Persistent S3 storage</h2>
+<p>For your current learning stage, continue using the backup and restore scripts. Later, you can move S3 practice to MinIO with a Docker volume so that stored objects survive container restarts.</p>
+<a href="s3-learning.html#backup">Learn about S3 backup and restore →</a>
+</section>
+</main>
+
+<footer>AWS Emulator Learning Project</footer>
+<script>
+document.getElementById("menu").addEventListener("click",()=>document.getElementById("nav").classList.toggle("open"));
+document.querySelectorAll(".copy").forEach(button=>{
+button.addEventListener("click",async()=>{
+const text=button.parentElement.textContent.replace("Copy","").trim();
+try{await navigator.clipboard.writeText(text);button.textContent="Copied!";setTimeout(()=>button.textContent="Copy",1500)}
+catch{button.textContent="Select and copy"}
+});
+});
+</script>
+</body>
+</html>
