@@ -4,19 +4,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AWS S3 Learning Guide</title>
+  <meta name="description" content="Learn Amazon S3 locally using AWS Emulator and AWS CLI. Create folders, upload files, sync data, and back up and restore S3 objects.">
+  <title>S3 Learning - AWS Emulator Docs</title>
 
   <style>
     :root {
-      --bg: #f5f7fb;
+      --primary: #172337;
+      --secondary: #263b55;
+      --accent: #ec7211;
+      --background: #f5f7fa;
       --surface: #ffffff;
-      --text: #172033;
-      --muted: #687386;
-      --primary: #e87922;
-      --border: #e3e8ef;
-      --code: #111827;
-      --green: #16845b;
-      --sidebar-width: 260px;
+      --text: #263445;
+      --muted: #66758a;
+      --border: #dce3eb;
+      --code-bg: #111c2c;
+      --success-bg: #e8f5ed;
+      --success-text: #176b3a;
+      --warning-bg: #fff5e8;
+      --warning-text: #89500b;
     }
 
     * {
@@ -27,320 +32,431 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 85px;
+      scroll-padding-top: 90px;
     }
 
     body {
-      font-family: Arial, sans-serif;
-      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
       color: var(--text);
       line-height: 1.7;
     }
 
     a {
-      color: var(--primary);
+      color: var(--accent);
       text-decoration: none;
     }
 
-    button {
-      cursor: pointer;
-      font: inherit;
+    a:hover {
+      text-decoration: underline;
     }
 
     .header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: #172033;
+      background: var(--primary);
       color: white;
-      padding: 15px 25px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1250px;
+      margin: auto;
+      padding: 0 24px;
+      min-height: 68px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
+      justify-content: space-between;
+      gap: 20px;
     }
 
     .logo {
-      font-size: 19px;
+      color: white;
+      font-size: 20px;
       font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--accent);
     }
 
     .nav {
       display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px;
     }
 
     .nav a {
-      color: #dce3ed;
+      color: #e7edf5;
       font-size: 14px;
     }
 
-    .nav a.active,
-    .nav a:hover {
+    .nav a.active {
       color: #ffad62;
+      font-weight: bold;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid #617087;
+      color: white;
+      border-radius: 5px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #172337, #304967);
+      color: white;
+      padding: 55px 24px;
+    }
+
+    .hero-inner {
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    .hero-label {
+      display: inline-block;
+      background: rgba(236, 114, 17, 0.18);
+      color: #ffb477;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.2;
+      margin-bottom: 15px;
+    }
+
+    .hero p {
+      color: #d7e0eb;
+      max-width: 720px;
+      font-size: 16px;
+    }
+
+    .hero-meta {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-meta span {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 13px;
     }
 
     .layout {
-      display: flex;
-      min-height: calc(100vh - 65px);
+      max-width: 1250px;
+      margin: 35px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 30px;
+      align-items: start;
     }
 
     .sidebar {
-      width: var(--sidebar-width);
       background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 25px 15px;
-      position: fixed;
-      top: 65px;
-      bottom: 0;
-      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 20px;
+      position: sticky;
+      top: 90px;
     }
 
     .sidebar h3 {
-      font-size: 12px;
-      text-transform: uppercase;
+      font-size: 13px;
       color: var(--muted);
-      margin: 15px 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
     }
 
     .sidebar a {
       display: block;
-      padding: 9px 12px;
-      color: #475569;
-      border-radius: 6px;
+      color: var(--text);
       font-size: 14px;
-      margin-bottom: 3px;
+      padding: 7px 9px;
+      border-radius: 5px;
+      margin: 2px 0;
     }
 
-    .sidebar a:hover,
-    .sidebar a.active {
-      background: #fff1e6;
-      color: #c45b0a;
+    .sidebar a:hover {
+      background: #fff1e5;
+      color: #a94d00;
+      text-decoration: none;
     }
 
-    main {
-      margin-left: var(--sidebar-width);
-      padding: 35px;
-      width: calc(100% - var(--sidebar-width));
-      max-width: 1200px;
-    }
-
-    .hero {
-      background: linear-gradient(120deg, #172033, #354b68);
-      color: white;
-      padding: 35px;
-      border-radius: 12px;
-      margin-bottom: 30px;
-    }
-
-    .hero h1 {
-      font-size: 30px;
-      margin-bottom: 10px;
-    }
-
-    .hero p {
-      color: #dce3ed;
+    .content {
+      min-width: 0;
     }
 
     .section {
       background: var(--surface);
-      padding: 28px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 25px;
+      border-radius: 9px;
+      padding: 27px;
+      margin-bottom: 22px;
+      scroll-margin-top: 90px;
     }
 
     .section h2 {
+      color: var(--primary);
       font-size: 23px;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
     }
 
     .section h3 {
-      margin: 20px 0 8px;
+      color: var(--secondary);
       font-size: 17px;
+      margin: 23px 0 9px;
     }
 
     .section p {
       margin-bottom: 12px;
-      color: #475569;
     }
 
     .section ul,
     .section ol {
-      padding-left: 22px;
-      margin-bottom: 15px;
+      padding-left: 23px;
+      margin: 10px 0 15px;
     }
 
     .section li {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
-    pre {
-      background: var(--code);
-      color: #d1fae5;
-      padding: 18px;
-      border-radius: 8px;
-      overflow-x: auto;
-      margin: 12px 0 18px;
-      font-size: 13px;
-      line-height: 1.7;
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
     }
 
-    code {
-      font-family: Consolas, monospace;
-    }
-
-    p code,
-    li code {
-      background: #edf0f5;
-      color: #bd570d;
-      padding: 2px 5px;
-      border-radius: 4px;
+    .note,
+    .warning,
+    .success {
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 16px 0;
+      font-size: 14px;
     }
 
     .note {
-      background: #fff7ed;
-      border-left: 4px solid var(--primary);
-      padding: 14px;
-      margin: 15px 0;
-      border-radius: 5px;
+      background: #eef4fb;
+      border-left: 4px solid #4682bd;
+    }
+
+    .warning {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-left: 4px solid var(--accent);
     }
 
     .success {
-      background: #ecfdf5;
-      border-left: 4px solid var(--green);
-      padding: 14px;
-      margin: 15px 0;
-      border-radius: 5px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-left: 4px solid #29965a;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 13px 0 18px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: #e5edf7;
+      padding: 20px;
+      padding-top: 47px;
+      border-radius: 7px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.7;
+      tab-size: 2;
+    }
+
+    code {
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      background: #34465e;
+      border: 1px solid #53657c;
+      color: white;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 17px 0;
+    }
+
+    .step-number {
+      flex: 0 0 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .step-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .folder-tree {
+      background: #f0f3f7;
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+      line-height: 1.9;
+      overflow-x: auto;
+      white-space: pre;
     }
 
     .table-wrap {
       overflow-x: auto;
+      margin: 15px 0;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 15px 0;
-      min-width: 500px;
+      font-size: 14px;
     }
 
     th,
     td {
-      padding: 12px;
-      border: 1px solid var(--border);
       text-align: left;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
     }
 
     th {
-      background: #f1f5f9;
+      background: #f0f3f7;
+      color: var(--primary);
     }
 
-    .status {
-      color: var(--green);
-      font-weight: bold;
-    }
-
-    .check-item {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      padding: 8px 0;
-    }
-
-    .check-item input {
-      margin-top: 7px;
-      accent-color: var(--green);
-    }
-
-    .progress-box {
-      background: #edf0f5;
-      height: 9px;
-      border-radius: 10px;
-      margin: 15px 0;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0;
-      background: var(--green);
-      transition: width .3s;
-    }
-
-    .progress-text {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .copy-btn {
-      background: #334155;
-      color: white;
-      border: 0;
-      padding: 5px 10px;
-      border-radius: 5px;
+    td code {
       font-size: 12px;
-      margin-bottom: 5px;
+      overflow-wrap: anywhere;
     }
 
-    .menu-btn {
-      display: none;
-      background: transparent;
-      border: 0;
-      color: white;
-      font-size: 24px;
+    .checklist {
+      list-style: none;
+      padding: 0 !important;
     }
 
-    footer {
+    .checklist li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checklist input {
+      margin-right: 9px;
+      accent-color: var(--accent);
+    }
+
+    .footer {
       text-align: center;
       color: var(--muted);
-      padding: 25px;
+      padding: 30px 20px;
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 30px;
     }
 
-    @media(max-width: 850px) {
-      .menu-btn {
+    @media (max-width: 850px) {
+      .menu-toggle {
         display: block;
       }
 
-      .sidebar {
-        display: none;
-        width: 260px;
-        z-index: 90;
-        box-shadow: 5px 0 20px #0001;
-      }
-
-      .sidebar.open {
-        display: block;
-      }
-
-      main {
-        margin-left: 0;
-        width: 100%;
-        padding: 20px;
-      }
-
-      .header {
-        padding: 12px 18px;
+      .header-inner {
+        flex-wrap: wrap;
+        padding-top: 12px;
+        padding-bottom: 12px;
       }
 
       .nav {
-        gap: 10px;
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        padding: 8px 0;
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .nav a {
+        width: 100%;
+        padding: 9px 0;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        margin-top: 20px;
+      }
+
+      .sidebar {
+        position: static;
       }
     }
 
-    @media(max-width: 500px) {
+    @media (max-width: 550px) {
       .hero {
-        padding: 22px;
+        padding: 38px 20px;
       }
 
-      .hero h1 {
-        font-size: 24px;
+      .layout {
+        padding: 0 13px;
       }
 
       .section {
-        padding: 18px;
+        padding: 19px;
+      }
+
+      .section h2 {
+        font-size: 20px;
+      }
+
+      pre {
+        font-size: 12px;
+        padding-left: 13px;
+        padding-right: 13px;
       }
     }
   </style>
@@ -348,667 +464,817 @@
 
 <body>
 
-<header class="header">
-  <div style="display:flex;align-items:center;gap:12px">
-    <button class="menu-btn" id="menuBtn">☰</button>
-    <div class="logo">AWS Local Learning</div>
-  </div>
+  <header class="header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">AWS <span>Emulator</span> Docs</a>
 
-  <nav class="nav">
-    <a href="index.html">Home</a>
-    <a href="aws-setup.html">AWS Setup</a>
-    <a href="s3-commands.html">S3 Commands</a>
-    <a href="s3-learning.html" class="active">S3 Learning</a>
-    <a href="stackport.html">StackPort</a>
-  </nav>
-</header>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+        ☰
+      </button>
 
-<div class="layout">
-
-<aside class="sidebar" id="sidebar">
-
-  <h3>S3 Learning</h3>
-
-  <a href="#overview">Overview</a>
-  <a href="#concepts">S3 Concepts</a>
-  <a href="#bucket">Create Bucket</a>
-  <a href="#folders">Create Folders</a>
-  <a href="#upload">Upload Files</a>
-  <a href="#list">List Objects</a>
-  <a href="#download">Download Files</a>
-  <a href="#sync">Sync Files</a>
-  <a href="#metadata">Object Metadata</a>
-  <a href="#backup">Backup</a>
-  <a href="#restore">Restore</a>
-  <a href="#delete">Delete Objects</a>
-  <a href="#progress">Learning Progress</a>
-
-</aside>
-
-<main>
+      <nav class="nav" id="mainNav">
+        <a href="index.html">Home</a>
+        <a href="setup.html">Setup</a>
+        <a href="s3-commands.html">S3 Commands</a>
+        <a href="s3-learning.html" class="active">S3 Learning</a>
+        <a href="stackport.html">StackPort</a>
+      </nav>
+    </div>
+  </header>
 
   <section class="hero">
-    <h1>AWS S3 Learning Guide</h1>
-    <p>
-      Learn Amazon S3 locally using AWS Emulator and AWS CLI
-      on Ubuntu WSL2.
-    </p>
-    <p style="margin-top:15px">
-      Environment: Ubuntu WSL2 + AWS CLI + AWS Emulator
-    </p>
-    <p>Emulator endpoint: https://127.0.0.1:9297</p>
-  </section>
+    <div class="hero-inner">
+      <span class="hero-label">HANDS-ON TUTORIAL</span>
+      <h1>Learn Amazon S3 Locally</h1>
+      <p>
+        Practise Amazon S3 operations using AWS Emulator and AWS CLI.
+        Learn how to create folders, upload files, download objects,
+        synchronise data, and back up and restore your S3 buckets.
+      </p>
 
-  <section class="section" id="overview">
-    <h2>1. Overview</h2>
-
-    <p>
-      Amazon Simple Storage Service (S3) is an object storage
-      service. It allows you to store files such as images,
-      documents, videos, backups and other data.
-    </p>
-
-    <p>
-      We are using AWS Emulator to practise S3 operations
-      locally without creating an actual AWS account or
-      paying for AWS storage.
-    </p>
-
-    <div class="note">
-      Our local learning environment uses the AWS CLI with
-      the AWS Emulator endpoint.
-    </div>
-
-    <h3>Our environment</h3>
-
-    <pre><code>Ubuntu WSL2
-    |
-    |-- AWS CLI
-    |
-    |-- AWS Emulator
-    |     |
-    |     |-- S3
-    |     |-- Buckets
-    |     |-- Objects
-    |
-    |-- Local Files
-          |
-          |-- images/
-          |-- documents/
-          |-- videos/</code></pre>
-
-    <h3>Emulator startup</h3>
-
-    <pre><code>aws-emulator --bind 127.0.0.1 --port 9297 --telemetry off</code></pre>
-
-    <h3>Health check</h3>
-
-    <pre><code>curl -k https://127.0.0.1:9297/__admin/health</code></pre>
-
-    <div class="success">
-      Expected result: <code>ok</code>
+      <div class="hero-meta">
+        <span>Ubuntu WSL2</span>
+        <span>AWS CLI</span>
+        <span>AWS Emulator</span>
+        <span>Beginner Friendly</span>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="concepts">
-    <h2>2. Important S3 Concepts</h2>
+  <main class="layout">
 
-    <div class="table-wrap">
-      <table>
-        <tr>
-          <th>Concept</th>
-          <th>Meaning</th>
-        </tr>
-        <tr>
-          <td>Bucket</td>
-          <td>A container that stores objects.</td>
-        </tr>
-        <tr>
-          <td>Object</td>
-          <td>A file stored inside a bucket.</td>
-        </tr>
-        <tr>
-          <td>Key</td>
-          <td>The object's unique name/path inside a bucket.</td>
-        </tr>
-        <tr>
-          <td>Prefix</td>
-          <td>A common beginning of object keys, used to organize objects.</td>
-        </tr>
-        <tr>
-          <td>Metadata</td>
-          <td>Information stored about an object.</td>
-        </tr>
-        <tr>
-          <td>Endpoint</td>
-          <td>The address where the S3-compatible service is running.</td>
-        </tr>
-      </table>
-    </div>
+    <aside class="sidebar">
+      <h3>On this page</h3>
+      <a href="#overview">Overview</a>
+      <a href="#folders">1. Create folders</a>
+      <a href="#sample-files">2. Create sample files</a>
+      <a href="#upload">3. Upload files</a>
+      <a href="#download">4. Download files</a>
+      <a href="#sync">5. Synchronise files</a>
+      <a href="#metadata">6. View metadata</a>
+      <a href="#backup">7. Back up S3 data</a>
+      <a href="#restore">8. Restore S3 data</a>
+      <a href="#structure">Backup folder structure</a>
+      <a href="#checklist">Learning checklist</a>
+    </aside>
 
-    <div class="note">
-      Important: S3 does not have actual folders like a normal
-      computer file system. Folder names are generally represented
-      using prefixes in object keys.
-    </div>
-  </section>
+    <article class="content">
 
-  <section class="section" id="bucket">
-    <h2>3. Create an S3 Bucket</h2>
+      <section class="section" id="overview">
+        <h2>Overview</h2>
 
-    <p>
-      A bucket is the main container where we store our files.
-    </p>
+        <p>
+          In this tutorial, you will practise storing files in a local
+          S3-compatible service using AWS Emulator.
+        </p>
 
-    <h3>Create a bucket</h3>
+        <div class="table-wrap">
+          <table>
+            <tr>
+              <th>Setting</th>
+              <th>Value</th>
+            </tr>
+            <tr>
+              <td>Local S3 bucket</td>
+              <td><code>vinayak-learning-bucket</code></td>
+            </tr>
+            <tr>
+              <td>AWS Emulator endpoint</td>
+              <td><code>https://127.0.0.1:9297</code></td>
+            </tr>
+            <tr>
+              <td>Command prefix</td>
+              <td><code>awslocal</code></td>
+            </tr>
+            <tr>
+              <td>Local working folder</td>
+              <td><code>~/aws-learning/</code></td>
+            </tr>
+          </table>
+        </div>
 
-    <pre><code>awslocal s3 mb s3://my-learning-bucket</code></pre>
+        <div class="warning">
+          <strong>Important:</strong> Use <code>awslocal</code> for these
+          exercises. It directs AWS CLI commands to your local emulator.
+          Avoid using plain <code>aws</code> for these exercises because
+          it may target a real AWS account depending on your configuration.
+        </div>
 
-    <h3>List all buckets</h3>
+        <h3>Before starting</h3>
 
-    <pre><code>awslocal s3 ls</code></pre>
+        <ol>
+          <li>Open your Ubuntu WSL2 terminal.</li>
+          <li>Make sure AWS Emulator is running.</li>
+          <li>Make sure the <code>awslocal</code> command is available.</li>
+        </ol>
 
-    <h3>Verify the bucket</h3>
+        <p>Check that the emulator is responding:</p>
 
-    <pre><code>awslocal s3api list-buckets</code></pre>
-  </section>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>curl -k https://127.0.0.1:9297/__admin/health</code></pre>
+        </div>
 
-  <section class="section" id="folders">
-    <h2>4. Create Local Folders</h2>
+        <p>Expected output:</p>
 
-    <p>
-      First, create a directory structure on your Ubuntu system.
-      These are actual folders on your computer, not S3 folders.
-    </p>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>ok</code></pre>
+        </div>
 
-    <pre><code>mkdir -p my-files/images
-mkdir -p my-files/documents
-mkdir -p my-files/videos</code></pre>
+        <p>Check your local AWS identity:</p>
 
-    <h3>Check the folder structure</h3>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal sts get-caller-identity</code></pre>
+        </div>
 
-    <pre><code>find my-files -type d</code></pre>
+        <div class="success">
+          If the identity shows account <code>000000000000</code> and user
+          <code>emulator</code>, your CLI is communicating with the local emulator.
+        </div>
+      </section>
 
-    <h3>Expected structure</h3>
+      <section class="section" id="folders">
+        <h2>1. Create local folders</h2>
 
-    <pre><code>my-files/
-├── images/
-├── documents/
-└── videos/</code></pre>
+        <p>
+          First, create folders on your Ubuntu filesystem. These are normal
+          local folders, not S3 buckets.
+        </p>
 
-    <p>
-      Now we have three local folders where we can organize
-      our files before uploading them to S3.
-    </p>
-  </section>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>mkdir -p my-files/images my-files/documents my-files/videos</code></pre>
+        </div>
 
-  <section class="section" id="upload">
-    <h2>5. Upload Files to S3</h2>
+        <p>Understand the command:</p>
 
-    <p>
-      Let's create some sample files for practising uploads.
-    </p>
+        <ul>
+          <li><code>mkdir</code> creates a directory.</li>
+          <li><code>-p</code> creates parent directories when needed.</li>
+          <li><code>my-files</code> is the main folder.</li>
+          <li><code>images</code>, <code>documents</code>, and <code>videos</code> are subfolders.</li>
+        </ul>
 
-    <h3>Create sample files</h3>
+        <p>Check the folders:</p>
 
-    <pre><code>echo "This is my image data" > my-files/images/profile.jpg
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>find my-files -type d</code></pre>
+        </div>
 
-echo "This is my document" > my-files/documents/readme.txt
+        <p>Expected output:</p>
 
-echo "This is my video data" > my-files/videos/demo.mp4</code></pre>
+        <div class="folder-tree">my-files
+├── images
+├── documents
+└── videos</div>
+      </section>
 
-    <h3>Upload one file</h3>
+      <section class="section" id="sample-files">
+        <h2>2. Create sample files</h2>
 
-    <pre><code>awslocal s3 cp \
-my-files/documents/readme.txt \
-s3://my-learning-bucket/documents/readme.txt</code></pre>
+        <p>
+          Now create some sample files inside those folders.
+          We will use these files to practise uploading and downloading.
+        </p>
 
-    <h3>Upload a complete folder</h3>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>echo "This is my profile image file" > my-files/images/profile.jpg
+echo "This is my logo file" > my-files/images/logo.png
 
-    <pre><code>awslocal s3 cp \
-my-files/ \
-s3://my-learning-bucket/ \
---recursive</code></pre>
+echo "My resume content" > my-files/documents/resume.pdf
+echo "My invoice content" > my-files/documents/invoice.pdf
 
-    <p>
-      The <code>--recursive</code> option uploads files from
-      the directory and its subdirectories.
-    </p>
+echo "My demo video file" > my-files/videos/demo.mp4</code></pre>
+        </div>
 
-    <div class="success">
-      Our sample files are now stored as S3 objects.
-    </div>
-  </section>
+        <p>Check your files:</p>
 
-  <section class="section" id="list">
-    <h2>6. List S3 Objects</h2>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>find my-files -type f</code></pre>
+        </div>
 
-    <h3>List all objects</h3>
+        <div class="folder-tree">my-files
+├── images
+│   ├── profile.jpg
+│   └── logo.png
+├── documents
+│   ├── resume.pdf
+│   └── invoice.pdf
+└── videos
+    └── demo.mp4</div>
 
-    <pre><code>awslocal s3 ls s3://my-learning-bucket/ --recursive</code></pre>
+        <div class="warning">
+          These are text-based test files with image, PDF, and video extensions.
+          They are not actual images, PDFs, or videos. They are sufficient for
+          practising basic S3 upload and download commands.
+        </div>
+      </section>
 
-    <h3>List only images</h3>
+      <section class="section" id="upload">
+        <h2>3. Upload files to S3</h2>
 
-    <pre><code>awslocal s3 ls s3://my-learning-bucket/images/</code></pre>
+        <p>
+          Before uploading files, create an S3 bucket. A bucket is a container
+          that stores objects.
+        </p>
 
-    <h3>Get detailed object information</h3>
+        <h3>Create an S3 bucket</h3>
 
-    <pre><code>awslocal s3api list-objects-v2 \
---bucket my-learning-bucket</code></pre>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 mb s3://vinayak-learning-bucket</code></pre>
+        </div>
 
-    <h3>Count objects</h3>
+        <p>List all buckets:</p>
 
-    <pre><code>awslocal s3 ls s3://my-learning-bucket/ \
---recursive | wc -l</code></pre>
-  </section>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 ls</code></pre>
+        </div>
 
-  <section class="section" id="download">
-    <h2>7. Download Files from S3</h2>
+        <h3>Upload one file</h3>
 
-    <p>
-      Downloading means copying an object from S3 to your
-      local computer.
-    </p>
+        <p>Upload only the profile image test file:</p>
 
-    <h3>Download one file</h3>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 cp my-files/images/profile.jpg s3://vinayak-learning-bucket/</code></pre>
+        </div>
 
-    <pre><code>awslocal s3 cp \
-s3://my-learning-bucket/documents/readme.txt \
-./downloaded-readme.txt</code></pre>
+        <h3>Upload an entire folder</h3>
 
-    <h3>Download the complete bucket</h3>
+        <p>
+          To upload all folders and files together, use the
+          <code>--recursive</code> option.
+        </p>
 
-    <pre><code>mkdir -p restored-files
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 cp my-files/ s3://vinayak-learning-bucket/ --recursive</code></pre>
+        </div>
+
+        <p>Check uploaded objects:</p>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 ls s3://vinayak-learning-bucket/ --recursive</code></pre>
+        </div>
+
+        <div class="success">
+          Your local files are now uploaded as S3 objects in the local emulator.
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <h2>4. Download files from S3</h2>
+
+        <p>
+          You can download an individual object from S3 to your local computer.
+        </p>
+
+        <h3>Download one object</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 cp s3://vinayak-learning-bucket/images/profile.jpg ./profile-downloaded.jpg</code></pre>
+        </div>
+
+        <p>
+          This downloads the S3 object and saves it in your current local directory
+          with the name <code>profile-downloaded.jpg</code>.
+        </p>
+
+        <h3>Download the complete bucket</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>mkdir -p ~/aws-learning/downloaded-files
 
 awslocal s3 cp \
-s3://my-learning-bucket/ \
-restored-files/ \
---recursive</code></pre>
-
-    <h3>Verify downloaded files</h3>
-
-    <pre><code>find restored-files -type f</code></pre>
-  </section>
-
-  <section class="section" id="sync">
-    <h2>8. Synchronize Local Files with S3</h2>
-
-    <p>
-      The <code>sync</code> command compares the source and
-      destination and transfers files that need updating.
-    </p>
-
-    <h3>Local folder to S3</h3>
-
-    <pre><code>awslocal s3 sync \
-my-files/ \
-s3://my-learning-bucket/</code></pre>
-
-    <h3>S3 to local folder</h3>
-
-    <pre><code>awslocal s3 sync \
-s3://my-learning-bucket/ \
-my-backup/</code></pre>
-
-    <h3>Preview changes without uploading</h3>
-
-    <pre><code>awslocal s3 sync \
-my-files/ \
-s3://my-learning-bucket/ \
---dryrun</code></pre>
-
-    <div class="note">
-      The <code>--dryrun</code> option shows what would happen
-      without actually transferring files.
-    </div>
-  </section>
-
-  <section class="section" id="metadata">
-    <h2>9. Understanding S3 Object Metadata</h2>
-
-    <p>
-      Metadata is additional information associated with an S3 object.
-      It describes the file and can also contain custom information.
-    </p>
-
-    <h3>Check object metadata</h3>
-
-    <pre><code>awslocal s3api head-object \
---bucket my-learning-bucket \
---key images/profile.jpg</code></pre>
-
-    <h3>Important metadata properties</h3>
-
-    <div class="table-wrap">
-      <table>
-        <tr>
-          <th>Property</th>
-          <th>Meaning</th>
-        </tr>
-        <tr>
-          <td>ContentLength</td>
-          <td>File size in bytes.</td>
-        </tr>
-        <tr>
-          <td>ContentType</td>
-          <td>File content type, such as image/jpeg.</td>
-        </tr>
-        <tr>
-          <td>ETag</td>
-          <td>Object entity tag.</td>
-        </tr>
-        <tr>
-          <td>LastModified</td>
-          <td>Last modification time.</td>
-        </tr>
-        <tr>
-          <td>ServerSideEncryption</td>
-          <td>Server-side encryption information.</td>
-        </tr>
-        <tr>
-          <td>Metadata</td>
-          <td>Custom user-defined metadata.</td>
-        </tr>
-      </table>
-    </div>
-
-    <h3>Our previous test result</h3>
+  s3://vinayak-learning-bucket/ \
+  ~/aws-learning/downloaded-files/ \
+  --recursive</code></pre>
+        </div>
+
+        <p>Check downloaded files:</p>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>find ~/aws-learning/downloaded-files -type f</code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="sync">
+        <h2>5. Synchronise files</h2>
+
+        <p>
+          The <code>sync</code> command compares the source and destination
+          and transfers files when needed.
+        </p>
+
+        <h3>Synchronise S3 to your local folder</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>mkdir -p ~/aws-learning/s3-sync-test
+
+awslocal s3 sync \
+  s3://vinayak-learning-bucket/ \
+  ~/aws-learning/s3-sync-test/</code></pre>
+        </div>
+
+        <h3>Synchronise your local folder to S3</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 sync \
+  ~/aws-learning/s3-sync-test/ \
+  s3://vinayak-learning-bucket/</code></pre>
+        </div>
+
+        <div class="note">
+          <strong>Remember:</strong> By default, sync does not delete extra
+          destination files. The <code>--delete</code> option changes this
+          behaviour and can remove destination objects that are not present
+          in the source. Be careful when using it.
+        </div>
+      </section>
+
+      <section class="section" id="metadata">
+        <h2>6. View object metadata</h2>
+
+        <p>
+          S3 stores information about each object. This information is called
+          object metadata.
+        </p>
+
+        <p>Run this command:</p>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3api head-object \
+  --bucket vinayak-learning-bucket \
+  --key images/profile.jpg</code></pre>
+        </div>
+
+        <p>You may see information such as:</p>
+
+        <ul>
+          <li><code>ContentLength</code> — size of the object in bytes.</li>
+          <li><code>ContentType</code> — the object's content type, when set.</li>
+          <li><code>ETag</code> — an identifier associated with the object content.</li>
+          <li><code>LastModified</code> — when the object was last modified.</li>
+        </ul>
+
+        <h3>Read object content in the terminal</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 cp \
+  s3://vinayak-learning-bucket/images/profile.jpg -</code></pre>
+        </div>
+
+        <p class="muted">
+          The final <code>-</code> tells the CLI to write the downloaded object
+          content to the terminal instead of saving it to a file.
+        </p>
+      </section>
+
+      <section class="section" id="backup">
+        <h2>7. Back up your S3 data</h2>
+
+        <p>
+          Your current AWS Emulator setup uses in-memory storage. S3 buckets
+          and objects may be lost when the emulator's data is reset or the
+          emulator is restarted.
+        </p>
+
+        <p>
+          To protect your learning data, we will create a backup script.
+          It downloads the objects from every bucket into your Ubuntu filesystem.
+        </p>
 
-    <pre><code>ContentLength: 41
-ContentType: image/jpeg
-ServerSideEncryption: AES256</code></pre>
+        <div class="note">
+          This is a manual backup approach for learning. It does not make
+          the emulator itself persistent.
+        </div>
 
-    <p>
-      Our test object was 41 bytes and had the content type
-      image/jpeg. The emulator reported AES256 encryption.
-    </p>
+        <h3>Step 1: Create a scripts folder</h3>
 
-    <h3>Upload with custom metadata</h3>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>mkdir -p ~/aws-learning/scripts</code></pre>
+        </div>
 
-    <pre><code>awslocal s3api put-object \
---bucket my-learning-bucket \
---key documents/custom.txt \
---body my-files/documents/readme.txt \
---content-type text/plain \
---metadata owner=vinayak,project=s3-learning</code></pre>
+        <h3>Step 2: Create the backup script</h3>
 
-    <h3>Check custom metadata</h3>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>nano ~/aws-learning/scripts/backup-s3.sh</code></pre>
+        </div>
 
-    <pre><code>awslocal s3api head-object \
---bucket my-learning-bucket \
---key documents/custom.txt</code></pre>
+        <p>Paste the complete script below into the editor:</p>
 
-    <p>
-      Look for the <code>Metadata</code> property in the output.
-    </p>
-  </section>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>#!/usr/bin/env bash
 
-  <section class="section" id="backup">
-    <h2>10. Backup S3 Objects to Local Storage</h2>
+set -euo pipefail
+
+# Where backup folders will be stored
+BACKUP_ROOT="$HOME/aws-learning/backups/s3"
 
-    <p>
-      We can download all S3 objects into a local directory
-      to create a backup.
-    </p>
+# Create a unique backup folder using the current date and time
+TIMESTAMP=$(date +"%Y%m%d-%H%M%S")
+BACKUP_DIR="$BACKUP_ROOT/$TIMESTAMP"
 
-    <h3>Create backup folder</h3>
+# Check that awslocal is available
+if ! command -v awslocal >/dev/null 2>&1; then
+    echo "Error: awslocal command not found."
+    echo "Run: source ~/.bashrc"
+    exit 1
+fi
 
-    <pre><code>mkdir -p ~/s3-backups</code></pre>
+# Create the backup directory
+mkdir -p "$BACKUP_DIR/objects"
 
-    <h3>Create a timestamped backup</h3>
+echo "Starting S3 backup..."
+echo "Backup location: $BACKUP_DIR"
 
-    <pre><code>BACKUP_DIR="$HOME/s3-backups/backup-$(date +%Y%m%d-%H%M%S)"
+# Get all bucket names
+BUCKETS=$(awslocal s3api list-buckets \
+    --query 'Buckets[].Name' \
+    --output text)
 
-mkdir -p "$BACKUP_DIR"
+# Save bucket names in a text file
+: > "$BACKUP_DIR/buckets.txt"
 
-awslocal s3 cp \
-s3://my-learning-bucket/ \
-"$BACKUP_DIR/" \
---recursive
+if [[ -z "$BUCKETS" || "$BUCKETS" == "None" ]]; then
+    echo "No S3 buckets found."
+else
+    # Convert tab-separated bucket names into separate lines
+    printf '%s\n' "$BUCKETS" | tr '\t' '\n' > "$BACKUP_DIR/buckets.txt"
 
-echo "Backup saved at: $BACKUP_DIR"</code></pre>
+    # Download objects from every bucket
+    for bucket in $BUCKETS; do
+        echo "Backing up bucket: $bucket"
 
-    <h3>Check backup files</h3>
+        mkdir -p "$BACKUP_DIR/objects/$bucket"
+
+        awslocal s3 sync \
+            "s3://$bucket/" \
+            "$BACKUP_DIR/objects/$bucket/"
+    done
+fi
+
+echo
+echo "S3 backup completed successfully."
+echo "Backup folder: $BACKUP_DIR"</code></pre>
+        </div>
 
-    <pre><code>find ~/s3-backups -type f</code></pre>
+        <h3>Step 3: Save the script</h3>
 
-    <div class="success">
-      You now have a local copy of your S3 objects.
-    </div>
+        <ol>
+          <li>Press <code>Ctrl + O</code> to save.</li>
+          <li>Press <code>Enter</code> to confirm the filename.</li>
+          <li>Press <code>Ctrl + X</code> to exit nano.</li>
+        </ol>
 
-    <div class="note">
-      This is a manual backup. Run it again whenever you want
-      to create another backup.
-    </div>
-  </section>
+        <h3>Step 4: Make the script executable</h3>
 
-  <section class="section" id="restore">
-    <h2>11. Restore S3 Objects from Backup</h2>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>chmod +x ~/aws-learning/scripts/backup-s3.sh</code></pre>
+        </div>
 
-    <p>
-      If S3 objects are lost, we can upload the locally
-      backed-up files again.
-    </p>
+        <p>
+          The <code>chmod +x</code> command gives the script permission
+          to run as a program.
+        </p>
 
-    <h3>Choose your backup directory</h3>
+        <h3>Step 5: Run the backup script</h3>
 
-    <pre><code>ls -lah ~/s3-backups/</code></pre>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>~/aws-learning/scripts/backup-s3.sh</code></pre>
+        </div>
 
-    <h3>Restore files to S3</h3>
+        <p>Check your backup folders:</p>
 
-    <pre><code>awslocal s3 cp \
-~/s3-backups/backup-YYYYMMDD-HHMMSS/ \
-s3://my-learning-bucket/ \
---recursive</code></pre>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>ls -lt ~/aws-learning/backups/s3/</code></pre>
+        </div>
 
-    <p>
-      Replace the example backup directory with the actual
-      directory name created earlier.
-    </p>
+        <div class="success">
+          The script creates a new timestamped backup folder each time it runs.
+          Your S3 object contents are copied into that folder.
+        </div>
+      </section>
 
-    <h3>Verify restored files</h3>
+      <section class="section" id="restore">
+        <h2>8. Restore your S3 data</h2>
 
-    <pre><code>awslocal s3 ls \
-s3://my-learning-bucket/ \
---recursive</code></pre>
+        <p>
+          Suppose your emulator restarts and your previous buckets and objects
+          are no longer available. You can use the restore script to recreate
+          your buckets and upload the backed-up objects.
+        </p>
 
-    <div class="success">
-      Your backed-up objects can now be uploaded again.
-    </div>
-  </section>
+        <h3>Step 1: Create the restore script</h3>
 
-  <section class="section" id="delete">
-    <h2>12. Delete S3 Objects</h2>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>nano ~/aws-learning/scripts/restore-s3.sh</code></pre>
+        </div>
 
-    <h3>Delete one object</h3>
+        <p>Paste the complete script below:</p>
 
-    <pre><code>awslocal s3 rm \
-s3://my-learning-bucket/documents/readme.txt</code></pre>
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>#!/usr/bin/env bash
 
-    <h3>Delete a folder prefix</h3>
+set -euo pipefail
 
-    <pre><code>awslocal s3 rm \
-s3://my-learning-bucket/images/ \
---recursive</code></pre>
+# Check that a backup folder was provided
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 /path/to/backup-folder"
+    exit 1
+fi
 
-    <h3>Delete the complete bucket</h3>
+BACKUP_DIR="${1%/}"
+BUCKETS_FILE="$BACKUP_DIR/buckets.txt"
+OBJECTS_DIR="$BACKUP_DIR/objects"
 
-    <pre><code>awslocal s3 rb \
-s3://my-learning-bucket \
---force</code></pre>
+# Check that the backup files exist
+if [[ ! -f "$BUCKETS_FILE" ]]; then
+    echo "Error: buckets.txt not found in $BACKUP_DIR"
+    exit 1
+fi
 
-    <div class="note">
-      Warning: These commands permanently remove objects
-      from the current emulator storage. Make sure you have
-      a backup before running them.
-    </div>
-  </section>
+if [[ ! -d "$OBJECTS_DIR" ]]; then
+    echo "Error: objects folder not found in $BACKUP_DIR"
+    exit 1
+fi
 
-  <section class="section" id="progress">
-    <h2>13. Learning Progress</h2>
+# Check that awslocal is available
+if ! command -v awslocal >/dev/null 2>&1; then
+    echo "Error: awslocal command not found."
+    echo "Run: source ~/.bashrc"
+    exit 1
+fi
 
-    <p>Track the S3 topics you have completed.</p>
+echo "Starting S3 restore..."
+echo "Using backup: $BACKUP_DIR"
 
-    <div class="progress-box">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
+# Read every bucket name from buckets.txt
+while IFS= read -r bucket || [[ -n "$bucket" ]]; do
 
-    <p class="progress-text" id="progressText">0% completed</p>
+    # Ignore empty lines
+    [[ -z "$bucket" ]] && continue
 
-    <div id="checklist">
+    echo
+    echo "Restoring bucket: $bucket"
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        AWS Emulator setup
-      </label>
+    # Check whether the bucket already exists
+    if awslocal s3api head-bucket \
+        --bucket "$bucket" >/dev/null 2>&1; then
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        AWS CLI configuration
-      </label>
+        echo "Bucket already exists: $bucket"
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        Create local folders
-      </label>
+    else
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        Upload files to S3
-      </label>
+        # Create the missing bucket
+        echo "Creating bucket: $bucket"
+        awslocal s3 mb "s3://$bucket"
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        List S3 objects
-      </label>
+    fi
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        Synchronize files
-      </label>
+    # Find the backed-up objects for this bucket
+    BUCKET_BACKUP="$OBJECTS_DIR/$bucket"
 
-      <label class="check-item">
-        <input type="checkbox" checked>
-        Understand object metadata
-      </label>
+    if [[ -d "$BUCKET_BACKUP" ]]; then
 
-      <label class="check-item">
-        <input type="checkbox">
-        Practise downloading files
-      </label>
+        echo "Uploading objects to: $bucket"
 
-      <label class="check-item">
-        <input type="checkbox">
-        Practise backup and restore
-      </label>
+        awslocal s3 sync \
+            "$BUCKET_BACKUP/" \
+            "s3://$bucket/"
 
-      <label class="check-item">
-        <input type="checkbox">
-        Practise deleting objects
-      </label>
+    else
 
-    </div>
+        echo "No object backup found for bucket: $bucket"
 
-  </section>
+    fi
 
-  <footer>
-    AWS Local Learning Project | Ubuntu WSL2 | AWS Emulator
+done &lt; "$BUCKETS_FILE"
+
+echo
+echo "S3 restore completed successfully."</code></pre>
+        </div>
+
+        <h3>Step 2: Save and make it executable</h3>
+
+        <p>Save and exit nano using <code>Ctrl + O</code>, Enter, and <code>Ctrl + X</code>.</p>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>chmod +x ~/aws-learning/scripts/restore-s3.sh</code></pre>
+        </div>
+
+        <h3>Step 3: Find your backup folder</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>ls -lt ~/aws-learning/backups/s3/</code></pre>
+        </div>
+
+        <p>
+          You will see folders with names containing the date and time
+          of the backup.
+        </p>
+
+        <h3>Step 4: Restore your data</h3>
+
+        <p>
+          Replace <code>YOUR_BACKUP_FOLDER</code> with the actual folder name
+          shown by the previous command.
+        </p>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>~/aws-learning/scripts/restore-s3.sh \
+  ~/aws-learning/backups/s3/YOUR_BACKUP_FOLDER</code></pre>
+        </div>
+
+        <h3>Step 5: Verify restored buckets and objects</h3>
+
+        <div class="code-wrap">
+          <button class="copy-btn">Copy</button>
+          <pre><code>awslocal s3 ls
+
+awslocal s3 ls \
+  s3://vinayak-learning-bucket/ \
+  --recursive</code></pre>
+        </div>
+
+        <div class="success">
+          Your bucket and backed-up objects should now be available again
+          in the local emulator.
+        </div>
+
+        <div class="warning">
+          The restore script does not delete extra objects already present
+          in a bucket. It restores bucket names and object contents, but does
+          not preserve every S3 setting, such as bucket policies, lifecycle
+          rules, or version history. It also does not back up other AWS services.
+        </div>
+      </section>
+
+      <section class="section" id="structure">
+        <h2>Backup folder structure</h2>
+
+        <p>
+          After running the backup script, your files will be organised
+          approximately like this:
+        </p>
+
+        <div class="folder-tree">~/aws-learning/
+├── scripts/
+│   ├── backup-s3.sh
+│   └── restore-s3.sh
+│
+└── backups/
+    └── s3/
+        └── 20261204-150000/
+            ├── buckets.txt
+            └── objects/
+                └── vinayak-learning-bucket/
+                    ├── documents/
+                    │   ├── invoice.pdf
+                    │   └── resume.pdf
+                    ├── images/
+                    │   ├── logo.png
+                    │   └── profile.jpg
+                    └── videos/
+                        └── demo.mp4</div>
+
+        <h3>What is stored in each location?</h3>
+
+        <div class="table-wrap">
+          <table>
+            <tr>
+              <th>Location</th>
+              <th>Purpose</th>
+            </tr>
+            <tr>
+              <td><code>scripts/</code></td>
+              <td>Contains your backup and restore scripts.</td>
+            </tr>
+            <tr>
+              <td><code>backups/s3/</code></td>
+              <td>Stores your S3 backup folders.</td>
+            </tr>
+            <tr>
+              <td><code>buckets.txt</code></td>
+              <td>Contains the names of your S3 buckets.</td>
+            </tr>
+            <tr>
+              <td><code>objects/</code></td>
+              <td>Contains downloaded copies of your S3 objects.</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="note">
+          Keep your backup folders on your WSL filesystem. For additional
+          protection, copy important backups to another drive or a separate
+          storage location.
+        </div>
+      </section>
+
+      <section class="section" id="checklist">
+        <h2>Learning checklist</h2>
+
+        <p>Use this checklist to track your S3 learning progress.</p>
+
+        <ul class="checklist">
+          <li><label><input type="checkbox"> Check AWS Emulator health</label></li>
+          <li><label><input type="checkbox"> Check local AWS identity</label></li>
+          <li><label><input type="checkbox"> Create local folders</label></li>
+          <li><label><input type="checkbox"> Create sample files</label></li>
+          <li><label><input type="checkbox"> Create an S3 bucket</label></li>
+          <li><label><input type="checkbox"> Upload individual files</label></li>
+          <li><label><input type="checkbox"> Upload a complete folder</label></li>
+          <li><label><input type="checkbox"> Download objects from S3</label></li>
+          <li><label><input type="checkbox"> Practise S3 sync</label></li>
+          <li><label><input type="checkbox"> View object metadata</label></li>
+          <li><label><input type="checkbox"> Create the backup script</label></li>
+          <li><label><input type="checkbox"> Run the backup script</label></li>
+          <li><label><input type="checkbox"> Create the restore script</label></li>
+          <li><label><input type="checkbox"> Test restoring S3 data</label></li>
+        </ul>
+
+        <div class="success">
+          Once you complete these exercises, you will have practised the
+          essential S3 operations using AWS CLI and your local emulator.
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p>AWS Emulator Learning Documentation</p>
+    <p>Built with standalone HTML, CSS, and JavaScript · GitHub Pages compatible</p>
   </footer>
 
-</main>
-</div>
+  <script>
+    // Mobile navigation
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
 
-<script>
-  // Mobile sidebar
-  const menuBtn = document.getElementById("menuBtn");
-  const sidebar = document.getElementById("sidebar");
-
-  menuBtn.addEventListener("click", () => {
-    sidebar.classList.toggle("open");
-  });
-
-  // Close sidebar after selecting a link
-  document.querySelectorAll(".sidebar a").forEach(link => {
-    link.addEventListener("click", () => {
-      sidebar.classList.remove("open");
-    });
-  });
-
-  // Copy code commands
-  document.querySelectorAll("pre").forEach(pre => {
-    const button = document.createElement("button");
-
-    button.className = "copy-btn";
-    button.textContent = "Copy";
-
-    pre.parentNode.insertBefore(button, pre);
-
-    button.addEventListener("click", async () => {
-      const code = pre.innerText;
-
-      try {
-        await navigator.clipboard.writeText(code);
-        button.textContent = "Copied!";
-
-        setTimeout(() => {
-          button.textContent = "Copy";
-        }, 1500);
-      } catch (error) {
-        button.textContent = "Copy failed";
-      }
-    });
-  });
-
-  // Learning progress
-  const checkboxes = document.querySelectorAll(
-    '#checklist input[type="checkbox"]'
-  );
-
-  const progressBar = document.getElementById("progressBar");
-  const progressText = document.getElementById("progressText");
-
-  function updateProgress() {
-    const total = checkboxes.length;
-
-    const completed = [...checkboxes]
-      .filter(checkbox => checkbox.checked).length;
-
-    const percentage = Math.round((completed / total) * 100);
-
-    progressBar.style.width = percentage + "%";
-
-    progressText.textContent =
-      completed + " of " + total +
-      " topics completed (" + percentage + "%)";
-  }
-
-  checkboxes.forEach(checkbox => {
-    checkbox.addEventListener("change", updateProgress);
-  });
-
-  updateProgress();
-
-  // Highlight current sidebar section
-  const sections = document.querySelectorAll("main section[id]");
-  const sidebarLinks = document.querySelectorAll(".sidebar a");
-
-  window.addEventListener("scroll", () => {
-    let current = "";
-
-    sections.forEach(section => {
-      if (window.scrollY >= section.offsetTop - 120) {
-        current = section.id;
-      }
+    menuToggle.addEventListener("click", function () {
+      const isOpen = mainNav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.textContent = isOpen ? "✕" : "☰";
     });
 
-    sidebarLinks.forEach(link => {
-      link.classList.toggle(
-        "active",
-        link.getAttribute("href") === "#" + current
-      );
+    // Close mobile menu after clicking a navigation link
+    mainNav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        mainNav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "☰";
+      });
     });
-  });
-</script>
+
+    // Copy code blocks
+    document.querySelectorAll(".copy-btn").forEach(function (button) {
+      button.addEventListener("click", async function () {
+        const code = button.parentElement.querySelector("code").innerText;
+
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = "Copied!";
+
+          setTimeout(function () {
+            button.textContent = "Copy";
+          }, 1500);
+        } catch (error) {
+          button.textContent = "Copy failed";
+          setTimeout(function () {
+            button.textContent = "Copy";
+          }, 1500);
+        }
+      });
+    });
+  </script>
 
 </body>
 </html>
