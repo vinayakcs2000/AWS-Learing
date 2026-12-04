@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup AWS Emulator | AWS Emulator Learning</title>
+
+<style>
+:root{
+  --orange:#ec7211;
+  --navy:#172337;
+  --text:#263445;
+  --muted:#687789;
+  --bg:#f5f7fa;
+  --border:#e2e7ee;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+}
+header{
+  background:white;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.nav{
+  max-width:1150px;
+  margin:auto;
+  padding:15px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{
+  font-size:20px;
+  font-weight:800;
+  color:var(--navy);
+  text-decoration:none;
+}
+.logo span{color:var(--orange)}
+nav{display:flex;gap:20px;align-items:center}
+nav a{
+  font-size:14px;
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:600;
+}
+nav a.active,nav a:hover{color:var(--orange)}
+.menu{
+  display:none;
+  background:none;
+  border:0;
+  font-size:25px;
+  cursor:pointer;
+}
+.layout{
+  max-width:1150px;
+  margin:30px auto;
+  padding:0 22px;
+  display:grid;
+  grid-template-columns:245px 1fr;
+  gap:28px;
+}
+aside{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px;
+  height:max-content;
+  position:sticky;
+  top:85px;
+}
+aside strong{display:block;margin-bottom:10px;color:var(--navy)}
+aside a{
+  display:block;
+  padding:7px 0;
+  color:var(--muted);
+  text-decoration:none;
+  font-size:14px;
+}
+aside a:hover{color:var(--orange)}
+article{min-width:0}
+.intro,.section{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:25px;
+  margin-bottom:20px;
+}
+h1,h2,h3{color:var(--navy)}
+h1{font-size:34px;line-height:1.2;margin:0 0 12px}
+h2{font-size:23px;margin:0 0 12px}
+h3{font-size:17px;margin-top:22px}
+p{color:var(--muted)}
+.code{
+  position:relative;
+  background:#172337;
+  color:#e7edf5;
+  border-radius:8px;
+  padding:19px;
+  overflow-x:auto;
+  margin:14px 0;
+  font-family:Consolas,monospace;
+  font-size:13px;
+  white-space:pre;
+}
+.copy{
+  position:absolute;
+  right:9px;
+  top:9px;
+  background:#394a60;
+  color:white;
+  border:0;
+  border-radius:5px;
+  padding:6px 10px;
+  cursor:pointer;
+}
+.note{
+  padding:13px 15px;
+  border-left:4px solid var(--orange);
+  background:#fff5eb;
+  border-radius:5px;
+  margin:15px 0;
+}
+.success{
+  padding:13px 15px;
+  border-left:4px solid #26945b;
+  background:#edf8f1;
+  border-radius:5px;
+  margin:15px 0;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:15px 0;
+  font-size:14px;
+}
+th,td{
+  border:1px solid var(--border);
+  padding:11px;
+  text-align:left;
+}
+th{background:#f2f4f7;color:var(--navy)}
+a{color:#c45d08}
+.button-link{
+  display:inline-block;
+  background:var(--orange);
+  color:white;
+  padding:11px 17px;
+  border-radius:7px;
+  text-decoration:none;
+  font-weight:bold;
+  margin:8px 5px 8px 0;
+}
+ul,ol{padding-left:23px}
+li{padding:4px 0}
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static}
+  aside a{display:inline-block;margin-right:12px}
+}
+@media(max-width:650px){
+  .menu{display:block}
+  nav{
+    display:none;
+    position:absolute;
+    top:60px;
+    left:0;
+    right:0;
+    background:white;
+    padding:18px 22px;
+    flex-direction:column;
+    align-items:flex-start;
+    border-bottom:1px solid var(--border);
+  }
+  nav.open{display:flex}
+  .intro,.section{padding:19px}
+  h1{font-size:29px}
+  table{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">AWS <span>Emulator</span></a>
+
+    <button class="menu" id="menu" aria-label="Toggle navigation">☰</button>
+
+    <nav id="nav">
+      <a href="index.html">Home</a>
+      <a class="active" href="setup.html">Setup</a>
+      <a href="s3-commands.html">S3 Commands</a>
+      <a href="s3-learning.html">S3 Learning</a>
+      <a href="stackport.html">StackPort</a>
+      <a href="setup.html">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside>
+  <strong>Setup Guide</strong>
+  <a href="#overview">Overview</a>
+  <a href="#requirements">Requirements</a>
+  <a href="#wsl">Install WSL2</a>
+  <a href="#ubuntu">Prepare Ubuntu</a>
+  <a href="#awscli">Install AWS CLI</a>
+  <a href="#emulator">Install AWS Emulator</a>
+  <a href="#start">Start Emulator</a>
+  <a href="#configure">Configure awslocal</a>
+  <a href="#verify">Verify Setup</a>
+  <a href="#stackport">Install StackPort</a>
+  <a href="#restart">After PC Restart</a>
+</aside>
+
+<article>
+
+<section class="intro" id="overview">
+  <h1>How to Set Up AWS Emulator</h1>
+  <p>
+    This guide explains how to prepare your Windows computer,
+    install the required applications and run AWS services locally
+    using Ubuntu WSL2.
+  </p>
+
+  <div class="success">
+    <strong>Our setup:</strong><br>
+    Windows 11 → WSL2 → Ubuntu → AWS CLI → AWS Emulator
+  </div>
+
+  <p>
+    We will use the native Linux installation method.
+    Docker is not required for this method.
+  </p>
+</section>
+
+<section class="section" id="requirements">
+  <h2>1. Applications and requirements</h2>
+
+  <table>
+    <tr><th>Application</th><th>Purpose</th></tr>
+    <tr><td>Windows 11</td><td>Host operating system</td></tr>
+    <tr><td>WSL2</td><td>Run Linux on Windows</td></tr>
+    <tr><td>Ubuntu</td><td>Linux terminal and environment</td></tr>
+    <tr><td>AWS CLI v2</td><td>Send AWS commands</td></tr>
+    <tr><td>AWS Emulator</td><td>Run supported AWS APIs locally</td></tr>
+    <tr><td>Python and pip</td><td>Required for optional StackPort</td></tr>
+    <tr><td>StackPort</td><td>Optional local dashboard</td></tr>
+  </table>
+
+  <div class="note">
+    You do not need an AWS account or AWS access keys to practise
+    against the local emulator.
+  </div>
+</section>
+
+<section class="section" id="wsl">
+  <h2>2. Install WSL2 and Ubuntu</h2>
+
+  <p>
+    WSL means Windows Subsystem for Linux. It allows you to run
+    Ubuntu inside Windows without installing a separate Linux computer.
+  </p>
+
+  <h3>Step 1: Open PowerShell as Administrator</h3>
+
+  <p>Run this command in Windows PowerShell:</p>
+
+  <div class="code">wsl --install -d Ubuntu<button class="copy">Copy</button></div>
+
+  <p>
+    Restart Windows if requested. Then open Ubuntu from the Windows
+    Start menu and create your Linux username and password.
+  </p>
+
+  <h3>Step 2: Check WSL</h3>
+
+  <div class="code">wsl --list --verbose<button class="copy">Copy</button></div>
+
+  <p>Your Ubuntu distribution should show version 2.</p>
+
+  <h3>Step 3: Check Ubuntu information</h3>
+
+  <div class="code">cat /etc/os-release
+uname -m
+ldd --version | head -n 1<button class="copy">Copy</button></div>
+
+  <p>
+    The native AWS Emulator Linux package requires a supported
+    64-bit Linux system. This guide uses the x86_64 Ubuntu environment.
+  </p>
+
+  <div class="note">
+    If WSL2 and Ubuntu are already installed, skip the installation
+    command and continue with the Ubuntu preparation section.
+  </div>
+</section>
+
+<section class="section" id="ubuntu">
+  <h2>3. Prepare Ubuntu</h2>
+
+  <p>Open your Ubuntu terminal and update the package list:</p>
+
+  <div class="code">sudo apt update<button class="copy">Copy</button></div>
+
+  <p>Install the basic tools used in this guide:</p>
+
+  <div class="code">sudo apt install -y curl unzip ca-certificates<button class="copy">Copy</button></div>
+
+  <p>Check the installed tools:</p>
+
+  <div class="code">curl --version
+unzip -v | head -n 1<button class="copy">Copy</button></div>
+</section>
+
+<section class="section" id="awscli">
+  <h2>4. Install AWS CLI version 2</h2>
+
+  <p>
+    AWS CLI is the command-line tool that lets you communicate with
+    AWS services. We will use it to send commands to AWS Emulator.
+  </p>
+
+  <h3>Step 1: Download and install AWS CLI</h3>
+
+  <div class="code">curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash<button class="copy">Copy</button></div>
+
+  <h3>Step 2: Add AWS CLI to PATH</h3>
+
+  <p>If the <code>aws</code> command is not found, add its installation
+  directory to your PATH:</p>
+
+  <div class="code">echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc<button class="copy">Copy</button></div>
+
+  <h3>Step 3: Verify installation</h3>
+
+  <div class="code">which aws
+aws --version<button class="copy">Copy</button></div>
+
+  <div class="success">
+    Expected command output begins with <code>aws-cli/2</code>.
+  </div>
+</section>
+
+<section class="section" id="emulator">
+  <h2>5. Install AWS Emulator</h2>
+
+  <p>
+    AWS Emulator runs locally and provides an HTTPS endpoint for
+    supported AWS API operations.
+  </p>
+
+  <h3>Step 1: Download the Ubuntu/Debian package</h3>
+
+  <p>
+    For an x86_64 or amd64 Ubuntu system, download the latest
+    Linux package:
+  </p>
+
+  <div class="code">curl -fsSLo aws-emulator.deb https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator_amd64.deb<button class="copy">Copy</button></div>
+
+  <h3>Step 2: Install the package</h3>
+
+  <div class="code">sudo apt-get install -y ./aws-emulator.deb<button class="copy">Copy</button></div>
+
+  <h3>Step 3: Remove the downloaded installer</h3>
+
+  <div class="code">rm aws-emulator.deb<button class="copy">Copy</button></div>
+
+  <h3>Step 4: Verify installation</h3>
+
+  <div class="code">aws-emulator -v<button class="copy">Copy</button></div>
+
+  <div class="success">
+    If the version command displays a version number, AWS Emulator
+    is installed successfully.
+  </div>
+
+  <p>
+    Official installation instructions:
+    <a href="https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-linux.html" target="_blank" rel="noopener noreferrer">
+      AWS Emulator — Getting started on Linux
+    </a>.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <h2>6. Start AWS Emulator</h2>
+
+  <p>Start the emulator in your Ubuntu terminal:</p>
+
+  <div class="code">aws-emulator --bind 127.0.0.1 --port 9297 --telemetry off<button class="copy">Copy</button></div>
+
+  <p>
+    Keep this terminal open. The emulator runs in the foreground
+    until you stop it.
+  </p>
+
+  <h3>Check the emulator health</h3>
+
+  <p>Open a second Ubuntu terminal and run:</p>
+
+  <div class="code">curl -k https://127.0.0.1:9297/__admin/health<button class="copy">Copy</button></div>
+
+  <div class="success">
+    Expected response: <code>ok</code>
+  </div>
+
+  <p>
+    The <code>-k</code> option tells curl to skip certificate verification
+    for this local health-check request.
+  </p>
+
+  <div class="note">
+    Keep the emulator running while using AWS CLI commands.
+    Press Ctrl+C in its terminal when you want to stop it.
+  </div>
+</section>
+
+<section class="section" id="configure">
+  <h2>7. Configure the awslocal command</h2>
+
+  <p>
+    We will create a small shell function named <code>awslocal</code>.
+    It tells AWS CLI to use the local emulator's endpoint,
+    configuration, credentials and certificate.
+  </p>
+
+  <p>
+    The emulator creates its local configuration files when it starts.
+    Therefore, start the emulator at least once before using this function.
+  </p>
+
+  <h3>Step 1: Add the function to ~/.bashrc</h3>
+
+  <div class="code">cat >> ~/.bashrc <<'EOF'
+
+# Local AWS Emulator command
+awslocal() {
+    env \
+        -u AWS_ACCESS_KEY_ID \
+        -u AWS_SECRET_ACCESS_KEY \
+        -u AWS_SESSION_TOKEN \
+        -u AWS_PROFILE \
+        AWS_ENDPOINT_URL=https://127.0.0.1:9297 \
+        AWS_SHARED_CREDENTIALS_FILE="$HOME/.aws/emulator/9297/emulator_credentials" \
+        AWS_CONFIG_FILE="$HOME/.aws/emulator/9297/config" \
+        AWS_CA_BUNDLE="$HOME/.aws/emulator/9297/ca.pem" \
+        AWS_EC2_METADATA_DISABLED=true \
+        AWS_DISABLE_HOST_PREFIX_INJECTION=true \
+        AWS_REGION=us-east-1 \
+        AWS_DEFAULT_REGION=us-east-1 \
+        aws "$@"
+}
+
+EOF<button class="copy">Copy</button></div>
+
+  <h3>Step 2: Reload your terminal configuration</h3>
+
+  <div class="code">source ~/.bashrc<button class="copy">Copy</button></div>
+
+  <h3>Step 3: Verify the local AWS identity</h3>
+
+  <div class="code">awslocal sts get-caller-identity<button class="copy">Copy</button></div>
+
+  <p>Expected local identity information includes:</p>
+
+  <div class="code">Account: 000000000000
+User: emulator<button class="copy">Copy</button></div>
+
+  <div class="note">
+    Use <code>awslocal</code> for emulator practice. Do not replace it
+    with plain <code>aws</code> when following the local exercises.
+  </div>
+</section>
+
+<section class="section" id="verify">
+  <h2>8. Test your complete setup</h2>
+
+  <p>Let's create a test S3 bucket.</p>
+
+  <h3>Step 1: Create a bucket</h3>
+
+  <div class="code">awslocal s3 mb s3://my-first-local-bucket<button class="copy">Copy</button></div>
+
+  <h3>Step 2: List your buckets</h3>
+
+  <div class="code">awslocal s3 ls<button class="copy">Copy</button></div>
+
+  <p>You should see:</p>
+
+  <div class="code">my-first-local-bucket<button class="copy">Copy</button></div>
+
+  <h3>Step 3: Upload a test file</h3>
+
+  <div class="code">echo "Hello from my local AWS Emulator" > hello.txt
+awslocal s3 cp hello.txt s3://my-first-local-bucket/<button class="copy">Copy</button></div>
+
+  <h3>Step 4: List uploaded objects</h3>
+
+  <div class="code">awslocal s3 ls s3://my-first-local-bucket/<button class="copy">Copy</button></div>
+
+  <div class="success">
+    If the bucket and hello.txt appear, your AWS CLI is communicating
+    successfully with the local emulator.
+  </div>
+
+  <p>
+    You can remove this test bucket later:
+  </p>
+
+  <div class="code">awslocal s3 rb s3://my-first-local-bucket --force<button class="copy">Copy</button></div>
+</section>
+
+<section class="section" id="stackport">
+  <h2>9. Optional: Install StackPort</h2>
+
+  <p>
+    StackPort provides a local dashboard. It is optional and is not
+    required for AWS Emulator or AWS CLI commands.
+  </p>
+
+  <h3>Step 1: Install Python tools</h3>
+
+  <div class="code">sudo apt update
+sudo apt install -y python3-pip python3-venv<button class="copy">Copy</button></div>
+
+  <h3>Step 2: Create a Python virtual environment</h3>
+
+  <div class="code">python3 -m venv ~/stackport-env<button class="copy">Copy</button></div>
+
+  <h3>Step 3: Activate the environment</h3>
+
+  <div class="code">source ~/stackport-env/bin/activate<button class="copy">Copy</button></div>
+
+  <h3>Step 4: Install StackPort</h3>
+
+  <div class="code">python -m pip install stackport<button class="copy">Copy</button></div>
+
+  <h3>Step 5: Check the installation</h3>
+
+  <div class="code">stackport --version<button class="copy">Copy</button></div>
+
+  <h3>Step 6: Start StackPort</h3>
+
+  <p>Keep AWS Emulator running in another terminal. Then run:</p>
+
+  <div class="code">source ~/stackport-env/bin/activate
+AWS_ENDPOINT_URL=https://127.0.0.1:9297 stackport<button class="copy">Copy</button></div>
+
+  <p>Open the dashboard in your Windows browser:</p>
+
+  <a class="button-link" href="http://localhost:8080" target="_blank" rel="noopener noreferrer">
+    Open StackPort Dashboard ↗
+  </a>
+
+  <div class="note">
+    StackPort is a separate dashboard application. It does not store
+    or persist AWS Emulator resources.
+  </div>
+</section>
+
+<section class="section" id="restart">
+  <h2>10. What to do after restarting your PC</h2>
+
+  <p>
+    You do not need to reinstall applications after a normal PC restart.
+    Start the applications again when you want to practise.
+  </p>
+
+  <h3>Terminal 1: Start AWS Emulator</h3>
+
+  <div class="code">aws-emulator --bind 127.0.0.1 --port 9297 --telemetry off<button class="copy">Copy</button></div>
+
+  <h3>Terminal 2: Use AWS commands</h3>
+
+  <div class="code">awslocal s3 ls<button class="copy">Copy</button></div>
+
+  <h3>Terminal 3: Start StackPort (optional)</h3>
+
+  <div class="code">source ~/stackport-env/bin/activate
+AWS_ENDPOINT_URL=https://127.0.0.1:9297 stackport<button class="copy">Copy</button></div>
+
+  <table>
+    <tr><th>Application/data</th><th>After PC restart</th></tr>
+    <tr><td>AWS CLI installation</td><td>Remains installed</td></tr>
+    <tr><td>AWS Emulator installation</td><td>Remains installed</td></tr>
+    <tr><td>awslocal function</td><td>Remains in ~/.bashrc</td></tr>
+    <tr><td>StackPort installation</td><td>Remains installed</td></tr>
+    <tr><td>Running emulator process</td><td>Start it again</td></tr>
+    <tr><td>Running StackPort process</td><td>Start it again</td></tr>
+    <tr><td>Emulator resources</td><td>In-memory data is lost when the emulator stops</td></tr>
+    <tr><td>Backup files</td><td>Remain on your WSL filesystem</td></tr>
+  </table>
+
+  <div class="note">
+    Use the S3 backup and restore scripts while learning.
+    Later, you can explore MinIO with a Docker volume for persistent
+    S3 object storage.
+  </div>
+</section>
+
+<section class="section">
+  <h2>11. Continue learning</h2>
+
+  <p>Your local environment is ready. Continue with the practical guides:</p>
+
+  <a class="button-link" href="s3-commands.html">S3 Commands →</a>
+  <a class="button-link" href="s3-learning.html">S3 Learning →</a>
+  <a class="button-link" href="stackport.html">StackPort →</a>
+</section>
+
+</article>
+</div>
+
+<footer>AWS Emulator Learning Project · Local Setup Guide</footer>
+
+<script>
+const menu=document.getElementById("menu");
+const nav=document.getElementById("nav");
+
+menu.addEventListener("click",()=>{
+  nav.classList.toggle("open");
+});
+
+document.querySelectorAll(".copy").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const code=button.parentElement;
+    const text=code.textContent.replace("Copy","").trim();
+
+    try{
+      await navigator.clipboard.writeText(text);
+      button.textContent="Copied!";
+      setTimeout(()=>button.textContent="Copy",1500);
+    }catch(error){
+      button.textContent="Copy unavailable";
+      setTimeout(()=>button.textContent="Copy",1500);
+    }
+  });
+});
+</script>
+
+</body>
+</html>
