@@ -882,45 +882,48 @@ awslocal s3 sync \
 
         <div class="code-wrap">
           <button class="copy-btn">Copy</button>
-          <pre><code>#!/usr/bin/env bash
+          <pre><code>
+#!/usr/bin/env bash
 
 set -euo pipefail
 
-# Where backup folders will be stored
+# AWS Emulator configuration
+export AWS_ENDPOINT_URL="https://127.0.0.1:9297"
+export AWS_ACCESS_KEY_ID="test"
+export AWS_SECRET_ACCESS_KEY="test"
+export AWS_DEFAULT_REGION="us-east-1"
+export AWS_CA_BUNDLE=""
+
+# Backup location
 BACKUP_ROOT="$HOME/aws-learning/backups/s3"
 
-# Create a unique backup folder using the current date and time
 TIMESTAMP=$(date +"%Y%m%d-%H%M%S")
 BACKUP_DIR="$BACKUP_ROOT/$TIMESTAMP"
 
-# Check that awslocal is available
+# Check awslocal
 if ! command -v awslocal >/dev/null 2>&1; then
     echo "Error: awslocal command not found."
     echo "Run: source ~/.bashrc"
     exit 1
 fi
 
-# Create the backup directory
 mkdir -p "$BACKUP_DIR/objects"
 
 echo "Starting S3 backup..."
 echo "Backup location: $BACKUP_DIR"
 
-# Get all bucket names
+# Get bucket names
 BUCKETS=$(awslocal s3api list-buckets \
     --query 'Buckets[].Name' \
     --output text)
 
-# Save bucket names in a text file
 : > "$BACKUP_DIR/buckets.txt"
 
 if [[ -z "$BUCKETS" || "$BUCKETS" == "None" ]]; then
     echo "No S3 buckets found."
 else
-    # Convert tab-separated bucket names into separate lines
     printf '%s\n' "$BUCKETS" | tr '\t' '\n' > "$BACKUP_DIR/buckets.txt"
 
-    # Download objects from every bucket
     for bucket in $BUCKETS; do
         echo "Backing up bucket: $bucket"
 
@@ -934,7 +937,8 @@ fi
 
 echo
 echo "S3 backup completed successfully."
-echo "Backup folder: $BACKUP_DIR"</code></pre>
+echo "Backup folder: $BACKUP_DIR"
+</code></pre>
         </div>
 
         <h3>Step 3: Save the script</h3>
@@ -997,11 +1001,19 @@ echo "Backup folder: $BACKUP_DIR"</code></pre>
 
         <div class="code-wrap">
           <button class="copy-btn">Copy</button>
-          <pre><code>#!/usr/bin/env bash
+          <pre><code>
+#!/usr/bin/env bash
 
 set -euo pipefail
 
-# Check that a backup folder was provided
+# AWS Emulator configuration
+export AWS_ENDPOINT_URL="https://127.0.0.1:9297"
+export AWS_ACCESS_KEY_ID="test"
+export AWS_SECRET_ACCESS_KEY="test"
+export AWS_DEFAULT_REGION="us-east-1"
+export AWS_CA_BUNDLE=""
+
+# Check backup folder argument
 if [[ $# -ne 1 ]]; then
     echo "Usage: $0 /path/to/backup-folder"
     exit 1
@@ -1011,7 +1023,7 @@ BACKUP_DIR="${1%/}"
 BUCKETS_FILE="$BACKUP_DIR/buckets.txt"
 OBJECTS_DIR="$BACKUP_DIR/objects"
 
-# Check that the backup files exist
+# Check backup files
 if [[ ! -f "$BUCKETS_FILE" ]]; then
     echo "Error: buckets.txt not found in $BACKUP_DIR"
     exit 1
@@ -1022,7 +1034,7 @@ if [[ ! -d "$OBJECTS_DIR" ]]; then
     exit 1
 fi
 
-# Check that awslocal is available
+# Check awslocal
 if ! command -v awslocal >/dev/null 2>&1; then
     echo "Error: awslocal command not found."
     echo "Run: source ~/.bashrc"
@@ -1032,50 +1044,40 @@ fi
 echo "Starting S3 restore..."
 echo "Using backup: $BACKUP_DIR"
 
-# Read every bucket name from buckets.txt
 while IFS= read -r bucket || [[ -n "$bucket" ]]; do
 
-    # Ignore empty lines
     [[ -z "$bucket" ]] && continue
 
     echo
     echo "Restoring bucket: $bucket"
 
-    # Check whether the bucket already exists
     if awslocal s3api head-bucket \
         --bucket "$bucket" >/dev/null 2>&1; then
 
         echo "Bucket already exists: $bucket"
 
     else
-
-        # Create the missing bucket
         echo "Creating bucket: $bucket"
         awslocal s3 mb "s3://$bucket"
-
     fi
 
-    # Find the backed-up objects for this bucket
     BUCKET_BACKUP="$OBJECTS_DIR/$bucket"
 
     if [[ -d "$BUCKET_BACKUP" ]]; then
-
         echo "Uploading objects to: $bucket"
 
         awslocal s3 sync \
             "$BUCKET_BACKUP/" \
             "s3://$bucket/"
-
     else
-
         echo "No object backup found for bucket: $bucket"
-
     fi
 
-done &lt; "$BUCKETS_FILE"
+done < "$BUCKETS_FILE"
 
 echo
-echo "S3 restore completed successfully."</code></pre>
+echo "S3 restore completed successfully."
+</code></pre>
         </div>
 
         <h3>Step 2: Save and make it executable</h3>
